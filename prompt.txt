@@ -1,0 +1,382 @@
+CAM Address Verification Application Vibe Coding Prompt
+>**Purpose: Execute this prompt in a new empty workspace. Build the entire CAM Address Verification Application from these specifications. Generate all code no code is provided here, only architecture, behaviors, and domain rules.
+##1. What We're Building
+A full-stack**Address Verification application. Users upload a CAM (Client Address Matching) LSV file. The system uses Azure Openal as its sole decision engine an LLM reads admin defined natural-language rules and decides which address propagation flags to set for each row. There is no deterministic fallback** the LLM is the only decision maken.
+Each row has **6 address fields that are evaluated independently (there is no single "top address"):
+**CL** Client Legal Address
+**CM**
+Client Mailing Address
+AL
+Account Legal Address
+***AM Account Mailing Address
+**CUL** Custodian Legal Address
+**CUM Custodian Mailing Address
+The LLM decides which of **18 propagation flags** to set (e.g., "Use Client Legal for Account Legal means copy Cl Into Al
+Flag Key | Meaning |
+use cl foro
+Copy CCM
+use cl for al |
+Copy CL AL
+use.cl foca
+Copy CLAM
+use.cm for an
+Copy CM AM
+use al for Copy ALCL
+use am forcm
+Copy AMCM |
+use cul for
+Copy CUL Cal
+use cul focal
+Copy CUL-AL
+use cum for.
+Copy CUM CM
+Use cum for a
+Copy CUM AM
+
+
+2. Tech Stack
+Layer
+Technology
+Backend Python 3.12+, EastAP), SQLAlchemy 2.x (async), aiosolite (SQLite for dev) |
+Auth | JWT (HS256) with access refresh tokens, bocynt password hashing |
+ILM | Azure Unenal via the gpenal Python SDK (AzuceOpenAL Lient) |
+Frontend | React 18 (functional components + hooks only), Vite, Tailwind (S531
+| HIΤΡ | Ακλοs with interceptors for token refresh |
+| Routing react-router dom v6
+| Charts recharts (CieChart. Barchart) |
+| Notifications | react-hot toast
+| Real-time | Native WebSocket (backend EastAPT webSorket, frontend custom hook) |
+Export openpyxl for xlsx generation with colored headers
+###3. Directory Structure
+4. Backend Specifications
+###4.1 Configuration (config.py
+Use *pydactic-settings BaseSettings with model config - Settingsconfiglist(eBufalem) the 'Path(_ffle_).resolve().paccat.parent.env
+path to env (so it works negerdless of CND)
+**All settings** (with defau24)
+APP NAME "CAM Address Vontact
+SECRET KEY = "change me to ale namene
+ACCESS TOKEN EXPTRE MINUTES
+REFRESH TΩΚΕΝ ΕΧΡΤΠΕ ΠΑΥΣΤ
+
+
+REFRESH JKER CAFEREDATO
+DEFAULT ADMIN EMAIL DEFAULT ADMIN PASSWORD / DEFAULT ADMIN FULLNAME
+DATABASE URL "sqliteralosqlite:////san.addcess.
+AZURE OPENAT API KEY, AZURE OPENAL ENDPOINT, AZURE OPENAT DEPLOYMENT AZURE OPENAL API VERSTON
+2024 12 01 preview"
+AZURE OPENAL TEMPERATURE B.B, AAIRE OPENAT MAX TOKENS - 2048
+UPLOAD DIR /uploads", MAX UPLOAD SIZE MB 50
+API HOST "8.8.8.8", API PORT 8000
+CORS ORIGINS = "http://localhost:5173
+Confidence weights: CONE W VALIDITY -0.20, CONE W RECENCY 8.15, CONF W SIMTIARITY 0.25, CONF W AUTHORITY 0.15, CONF W POLICY 0.18, CONF_
+Confidence penalties: CONF POSTALE -0.15, CONF P STATUS 0.10, CONF PREP 8.85, CONF PANOMALY -0.10
+Confidence thresholds: CONF THRESHOLD APPROVE -0.80, CONF THRESHOLD MANUAL -8.60
+Freshness: FRESHNESS STALE DAYS-730, FRESHNESS AGING DAYS-365
+Export a singleton: settings Settings()
+4.2 Database (database.py)
+Create async SQLAlchemy engine from settings.DATABASE URL
+async sessionmaker session factory
+Declarative base with DeclarativeBase
+async def init db() that creates all tables
+### 4.3 Models
+All models use **UUID primary keys (stored as String(36) for SQLite compatibility, genenated with euid.uuid4()).
+Userid, email (unique, Indexed), mashed password, full name, rote tenue "admin", "customer is active (default True), cefresh token (nullabl
+updated at
+Job 3d, user id (FK users.id), filename, status (coua: "PENDING", "RUNNING, COMPLETED, "FATED), total cos (default 8), processed rows (d
+erenc message (nullab created et updated at
+BowResult 10, 300-10 (FK - 1005-14, resende delete), rou Index (int), acco), saat (250), eutput flags (JSON), decissen "Approve", "Manual Review", "Reject", "No Rules"), confidence score (Floet), sushitace Coelhette stro, cales fined (JSON list), im raw response (ISO Tim used (bool) date signals (750 mete
+
+4jpg
+X
+**Bowlesult: id, job id (FK jobs.id, cascade delete), cox index (int), account number (str), Input snapshot (ISON), output flags (150N), decision (String values: "Approve", "Manual Review", "Reject", "No Rules"), confidence score (Float), push type (nullable str), cules fired (JSON list), lim raw response (350N, nullable), limused (bool), date signals (JSON, nullable)
+**Rule**: id, name, description (nullable), rule text (text), priority (int, default 8), is active (bool, default True), created by (FK users.id, nullable), created at, updated at
+4.4 Authentication (auth service.py", "auth.py router)
+**bcrypt for password hashing
+**python-Jose for JWT: HS256, subject user.iم
+Access token (short-lived) refresh token (long-lived, stored in DB)
+Endpoints: "POST /api/v1/auth/signup, POST/api/v1/auth/login (returns access token, refresh token, user object), POST/api/v1/auth/logout POST
+/api/v1/auth/refresh", "GET /api/v1/auth/me
+get current user dependency: extract Bearer token decode JWT fetch user from DEB
+4.5 Startup / Lifespan
+In main.ny, use EastAPI's lifespan async context manager:
+1. Call init db() to create all tables
+2. Create uploads/ directory 3.
+Seed a default admin if no users exist (using "DEFAULT ADMIN* settings)
+4. Log readiness
+Include CORS middleware (allow settings.CORS ORIGINS), include all routers under /api/vi prefix, and mount a WebSocket endpoint at /ws/(1010)
+#4.6 CSV Parser (csv parser.py)
+Input CSV columns (CAM Data Input format)
+Required: AccountNumber, ClientlegalAddress, ClientMallingAddress Account.legalAddress", "AccountMailingAddress, CustodianLegal address. CustodianMailingAddress, IsLegalValid, IsmailingValld
+1366×768 232.7 KB
+Q Search
+L
+100%
+
+
+5.jpg
+Also expected (optional): AccountClearinglico. Account Repcode Chientiane, Client TaxNumber ClientInformationin, Client Name AccountChanged Date Status Open Date, BepName, Beplype RepCodeStatus, RenStatus, OS RepCode, 05 Name, SalesLeader, CBDNumber, PushToCust
+**Comparison flag columns from CSV: CL vs CM CM vs AL, CL vs AL, Al vs AM, AM vs CU, CM vs AM, CUL vs CUM, CL vs CUL, AL vs CUL", "CM vs CUM, AM vs CUM these are TRUE/FALSE strings, normalize to Python booleans
+**First-6-character flag columns**: F6 CL CM, 46 CM AL, 16 AL AM, F6 AM CUL, F6 CL AL, F6 CUL CUM, F6 CL CUL, FE AL CUL, F6 CM CUM, F6 AM CUM also TRUE/FALSE
+**Address "First 6" columns**: Each address column is preceded by a column containing the first 6 characters of that address. Map them to keys like cl_first6", cm_firsth, al first, am firstb, cul first6, cum first6
+Parse behavior:
+Read CSV with pandas, strip whitespace from headers
+Validate, required columns are present
+For each row, produce a normalized dict with snake case keys
+Parse dates with dateutil.parser (return 150 strings or None)
+Coerce IslegalValid/IsMailingValid from "Yes"/"No" to bool
+Return (rows: list dict), total count: int)
+894.7 LLM Engine (ilm engine.py)
+Uses AzureOpenAL client from the openal SDK. Critical: use httpx.Client(verify-False)" as the 'http client parameter to bypass corporate proxy: 11.5 inspection.
+**Per-field evaluation approach** (NOT a single-top-address approach):
+- For each row, build a system prompt that explains the 6 address fields and the 10 propagation Flags
+Include all active rules (from DB) as plain-English instructions for the LUM
+Include the row's address data, comparison flags, validity flags, and status info
+Ask the LLM to analyze each field independently and decides
+1. best source for each of the 6 fields (which source address is most reliable)
+2. Boolean values for all 10 use flags
+3. nush tone ("Push to Cust" or blank)
+♡ 1356766 82555 KB
+DOLL
+100%
+Q
+
+
+
+jpg
+confidence adjustment ( 0.35 το 10.15)
+Belaf reasoning
+**
+Response format: Request response format("type": "ison object") and parse the JSON response. The expected 350N shape:
+son
+"CL": "best source": "CEJAL CUL KEEP", "reasoning":"
+"CM": { "best.source": "CM|CL|CUM KEEP", "reasoning":"
+"ALICLCUL KEEP", "reasoning
+AM: "AMICMICUM KEEP", "reasoning": "
+"col":
+est source
+{ "CUL KEEP", "reasoning": ""},
+"},
+"COM
+"best sounce
+best source
+"CUM KEEP "reasoning":
+use for cm": true/false,
+"use_cl for al": true/false,
+use ca foraram": true/false,
+USE C for true/Fals
+use al for cl": true/false,
+"use as forcm": true/false,
+"use cul for.c": true/false,
+use cul for al": true/False,
+use cum fon.cm's true/false,
+use cum foram: true/false,
+"push type": "Push to Cuse" of
+confidence adjustment..
+"reasoning":
+Run the synchronous Qpenál call inside mattinget event loop() run in executor (None,
+so it doesn't block the async event loop.
+If the IIN call fails, retuen all
+
+
+7.jpg
+#4.8 Confidence Scoring (confidence.py)
+**Per-field group scoring** NOT a single top address comparison:
+Two groups:
+**Legal group**: CL, AL, CU = should Ideally agree
+Mailing groupяя: СМ, АМ, CIM should ideally agree
+Algorithm:
+1. Extract the 6 raw addresses, then apply the use flags to compute resolved addresses (3-pass propagation for chained copies)
+2. last path, if all 6 raw addresses are identical and non-blank score 1.8, decision - "Approve"
+3. Score each group: find most common non-blank value, calculate agreement ratio (blanks get half credit, disagreements penalized at 0.15 each)
+4. Cross-group bonus: +0.03 1F CL = CM after flag application
+5. Weighted combination: (legal acute 0.50) (mailing score x 0.50) cross, group boous
+6. Bonus if no flags needed and both groups score 2 8.9: 10.05
+7. Penalty per remaining blank field: 0.08 each
+8. Validity bonus: both valid +0.06, one valid +8.03
+9. Status penalties: terminated account -0.10, terminated rep 8.05
+10. LLM confidence adjustment: clamped to 10.15
+11. Clamp final score to 19, 1]
+12. Thresholds: 28.80- "Approve", ≥ 8.60- "Manual Review", else "Reject"
+Return (score, decision, audit signals dict)
+4.9 Rule Engine (role_engine.py)
+Orchestrates the full verification pipeline for a job:
+1. Load the job from DB, set status to RUNNING
+2. Load all active rules ordered by priority mark all rom as "the Rules" with confidence 8, broadcast via websocket, complete
+4. Parse the uploaded CSV file
+5. For each now:
+a Call 1te encline, evaluate eruftre date mutach to per flaes = 14 печерска
+100%
+
+
+5. For each now:
+a. Call lim_engine.evaluate_row(row_data, rules) to get flags + LLM response
+b. Call confidence.compute_confidence(row, flags, rules fired, ...) to get score + decision
+c. Create a RowResult record in DB
+d. Update job.processed rows
+e. Broadcast progress via WebSocket (row_complete message with row_index, account number, decision, confidence)
+6. On completion: set job status COMPLETED, broadcast complete message
+7. On error: set job status FAILED with error message, broadcast error message
+Run this as a **FastAPI Background Task** when POST/jobs/{id}/run is called.
+###4.10 Export Service (export_service.py")
+Generate an.xlsx file using openpyxl matching 'CAM_Data_Output format.
+**Output columns** (exact order, 37 columns):
+AccountNumber', 'AccountClearingFirm, AccountRepcode`, `ClientType`, `ClientTaxNumber", "ClientInformationID", "ClientName", AccountChangedDate", "Status", "Open Date, ClientLegalAddress", "ClientMailingAddress', 'AccountLegalAddress`, `AccountMailing CustodianMailingAddress", then the 10 flag columns with human-readable names (e.g., "Use Client Legal for Client Mailing"), 'Pus Rep Code Status", "Rep Status", OSJRepCode, OSJName', 'Sales Leader', 'CRDNumber", (blank last col for push_type)
+**The 10 flag column headers in order**:
+1. Use Client Legal for Client Mailing
+2. Use Client Legal for Account Mailing
+3. Use Client Legal for Account Legal
+4. Use Client Mailing for Account Mailing
+5. Use Account Legal for Client Legal
+6. Use Account Mailing for Client Mailing
+7. Use Cust Legal for Client Legal
+8. Use Cust Legal for Account Legal
+9. Use Cust Malling for Client Mailing
+10. Use Cust Mailing for Account Mailing
+**Header color groups** (PatternF1111:
+25 1366 x 768
+227.3 KB
+100%
+
+
+10.jpg
+#5. Frontend Specifications
+5.1 Vite Config
+Proxy Japi+ `http://localhost:8000 and "/ws" "ws://localhost:8000 in the Vite dev server config.
+##5.2 Tailwind Config
+Extend the default theme with
+**Colors**: primary (blue scale based on #2563eb), surface (slate-like neutral scale 50-900)
+**Box shadow card (subtle), elevated (more prominent)
+**Animations "fade-in (opacity 0-1, 300ms), slide up (translateY 8px-8+ fade, 300ms)
+###5.3 Global CSS (index.css)
+Tailwind @tailwind base/components/utilities' plus @layer components with utility classes:
+btn-primary blue bg, white text, hover darker, rounded, transition
+btn-secondary white bg, border, hover grey bg
+input-field full width, border, rounded, focus ring
+badge inline flex, small rounded pill
+stat-card white bg, border, rounded, shadow
+###5.4 Auth Context
+React Context + Provider that
+Stores user in state (initialized from localStorage)
+On mount: if token exists, call "GET /api/vi/auth/me to validate
+Exposes: user, loading, login(email, password), signup(email, password, fullhase), logout(), refreshToken()", "isAdmic
+Stores tokens In localStorage with keys can access token, can refresh token, can ben
+5.5 API Client (client.143
+axios instance with:
+♡♡
+1366×768円
+175.78
+100%
+
+smin LocalStorage aneh keys ocess.coken
+###5.5 API Client (client.js')
+axios instance with:
+Request interceptor: attach Authorization: Bearer <token>" from localStorage
+Response interceptor: on 481, attempt token refresh once, retry original request; on failure, clear storage and redirect to
+###5.6 WebSocket Hook (useWebSocket.js')
+Custom hook useWebSocket(jobId) that:
+Connects to 'ws://host/ws/{jobld) (or `wss:// for HTTPS)
+Parses incoming JSON messages
+Tracks messages []`, `progress (processed, total}'`, `status` (connecting/connected/completed/failed/disconnected)
+Handles message types: 'progress', 'row_complete", "complete"/completed error/failed
+Cleans up on unmount
+### 5.7 Pages
+**LoginPage**: email + password form, redirect to /dashboard on success. If already logged in, redirect away.
+**Signup Page**: full name email password form, redirect to /login" on success.
+DashboardPage**:
+Stats cards: Total Jobs, Completed, Avg Confidence
+Pie chart (decision distribution) + Bar chart (decision counts) using recharts data from the latest completed job's rows Job table with status badges (color-coded), progress bars, action buttons (Run/View/Audit/Export/Delete)
+**RulesPage** (admin only):
+List of rule cards with priority, description, rule text
+- Add Rule button modal form with name, description, rule_text (textarea), priority
+Import Rules button file picker for CSV/XLSX
+Bulk select mode with select all / delete selected
+Example rules dropdown in the form modal
+25 1366 x 768
+202.6KB
+Q
+Search
+100%
+
+
+12.jpg
+**UploadPage**: drag-and-drop upload panel, CSV format instructions
+**VerificationPage**:
+-Auto-runs the job if status is PENDING
+Real-time progress via WebSocket: big percentage display, progress bar, live events feed (shows each row_complete with account n Links to Audit and Export when completed
+Shows error messages if run fails (e.g., no rules configured)
+**AuditPage**:
+- Summary cards: confidence gauge (SVG ring), total rows, approved count, manual review count
+Filter bar: decision dropdown, search by account number
+- Paginated results table: row#, account, decision badge, confidence bar, push type, engine (LLM/Python), Details button
+Details button opens RowAuditModal showing: decision, confidence bar, push type, active flags with labels, rules fired, LLM ana
+collapsible), date signals
+### 5.8 Component Behaviors
+**Navbar**: fixed top, 48px height, brand logo + "Address Verification" text, nav links (Dashboard, Rules for admin, Upload), uses role, sign out button, mobile hamburger menu
+**ProtectedRoute**: wraps routes requiring auth, shows spinner while loading, redirects to `/login" if no user
+**RoleGuard**: wraps (children), redirects to /dashboard" if user.role not in allowedRoles
+**JobTable**: render's jobs array as a table. Status uses colored badges with animated dot for RUNNING. Actions column shows conte
+**ConfidenceGauge**: SVG ring chart (radius 40, stroke 6) with color based on score (280% green, 260% amber, else red). Percentage
+**ProgressBar**: simple bar with row count text and percentage.
+**RowAudit Modal**: full-screen overlay modal with all audit details for a single row.
+**RuleFormModal**: overlay modal with fore fields. Includes a "Show examples" toggle that displays 5 example rule texts the user
+1366 x 768
+243.9KB
+100%
+
+13 jpg
+**Example rules to show":
+1. "If CL, CM, AL., AM, CUL., and CUM are all the same, then no flags need to be set."
+"If CL vs CUL is FALSE and CUL is non-blank, set Use Cust Legal for Client Legal and Use Cust Legal for Account Legal."
+2. 3. "If CL vs Al is FALSE and IslegalValid is Yes, set Use Client Legal for Account Legal." 4. "If CM vs AM is FALSE and IsMailingValid is Yes, set Use Client Mailing For Account Mailing."
+5. "If AM is blank and CM is valid, set Use Client Mailing for Account Mailing.
+#5.9 Routing Structure
+/login
+LoginPage
+/signup
+SignupPage
+/ (protected)
+redirect to /dashboard
+/dashboard
+DashboardPage
+/rules
+RoleGuard(admin)
+Rules Page
+/upload
+UploadPage
+/verification/:
+jobId VerificationPage
+/audit/:jobld → AuditPage
+##6. Environment Variables (.env.example")
+bash
+##7. Dependencies
+###Backend (requirements.txt")
+1366x768
+133.3 KB
+100%
+
+Access
+**Frontend**: http://localhost: 5173
+**Backend API**: http://localhost:8000
+**Swagger Docs**: http://localhost:8000/docs
+**Default Admin**: admin@example.com / AdminPass1231
+9. Critical Implementation Notes
+1. config.pyenv path**: Use "Path(file).resolve().parent.parent/env" as an absolute path this is essential so uvicorn finds the file regardless of working directory.
+2. **LLM httpx.Client(verify-False): The AzureOpenAI client must use "http_client=httpx.Client(verify-False) for corporate proxy environments with TLS inspection.
+Remove if not needed.
+3. decision column type**: Use String(20) in the RowResult model, NOT an Enum because "No Rules" is a valid decision value that may not fit in a strict enum.
+4. Synchronous OpenAl in async context**: Wrap the synchronous client.chat.completions.create() call inwalt asyncio.get event_loop().eun_in executor (None, fn)
+5. **WebSocket endpoint mount: Mount at /ws/{job id) directly on the FastAPI app (not under a router prefix).
+6. **Vite proxy**: Both /api" and "/ws must be proxied. The WebSocket proxy needs 'ws: true in the Vite config.
+7. All init.py files: Must exist (can be empty) in every Python package directory
+8. **Frontend design** Use a clean, minimal design with Tailwind CSS. Small text sizes (text-xs, text-sm), compact padding, subtle borders, and the color palette defined in tallwind.config.js. Animations for page transitions (fade-in) and modals (slide-up).
+>**Now generate every file with complete, working code. Start with the backend, then the frontend. Make sure all imports are correct, all API endpoints match beturen frontend and backend, and the app runs without errors.**
+1366x768 2092 K
+Q
+Search
+100%
+Q
+1/10/2026
+DELL
+
+
+
